@@ -515,6 +515,16 @@ export function createRenderer(canvas) {
     if (screen !== SCREEN_TITLE && screen !== SCREEN_OVER) {
       const scx = ((1060 - scroll) % 1400 + 1400) % 1400 - 60;
       if (scx >= 700 && scx <= 1220) drawScarecrow(scx, FIELD.groundY);
+      // Windmill: the one big landmark. Same scroll-pure-function
+      // template as the scarecrow (zero RNG), phase 255 puts it
+      // mid-frame in play-19 (sx 600) and far left in danger-559
+      // (sx 181), clear of the turkey, knife, oven labels, sun disc
+      // and scarecrow in both (probe-f10 windphase: hard clearance
+      // 70 px). Gated on title + over like the scarecrow: at
+      // scroll 0 it would stand in the title turkey, at end scroll
+      // it would ghost through the settlement panel.
+      const wmx = ((255 - scroll) % 1400 + 1400) % 1400 - 60;
+      if (wmx >= 100 && wmx <= 900) drawWindmill(wmx, FIELD.groundY);
     }
     // the tree). Phase 400/1400: x~1051 in danger, off-band in play.
     if (screen === SCREEN_PLAY) {
@@ -629,6 +639,72 @@ export function createRenderer(canvas) {
     context.beginPath();
     context.arc(x, gy - 100, 9, Math.PI, 0);
     context.fill();
+  }
+
+  function drawWindmill(x, gy) {
+    // Tapered plaster tower + cap roof + four diagonal sails. Cream
+    // sails and tower read against both the farmyard orange and the
+    // woods green at contact-sheet size; the dark arms and timber
+    // lines keep the silhouette from washing out. 290 px tall, 170 px
+    // wide — about 2.7x the scarecrow — so it carries area on its own.
+    ellipse(x, gy + 2, 34, 5, 'rgba(20,10,2,0.25)');
+    context.fillStyle = '#e8dcc0';
+    context.beginPath();
+    context.moveTo(x - 32, gy);
+    context.lineTo(x - 20, gy - 182);
+    context.lineTo(x + 20, gy - 182);
+    context.lineTo(x + 32, gy);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = '#7a5230';
+    context.lineWidth = 2;
+    context.stroke();
+    context.beginPath();
+    context.moveTo(x - 28, gy - 60);
+    context.lineTo(x + 28, gy - 60);
+    context.moveTo(x - 24, gy - 122);
+    context.lineTo(x + 24, gy - 122);
+    context.stroke();
+    context.fillStyle = '#5a3a1a';
+    context.beginPath();
+    context.moveTo(x - 9, gy);
+    context.lineTo(x - 9, gy - 30);
+    context.quadraticCurveTo(x, gy - 38, x + 9, gy - 30);
+    context.lineTo(x + 9, gy);
+    context.closePath();
+    context.fill();
+    ellipse(x, gy - 92, 6, 8, '#3a2a12');
+    context.fillStyle = '#8a4a28';
+    context.beginPath();
+    context.moveTo(x - 24, gy - 182);
+    context.lineTo(x, gy - 206);
+    context.lineTo(x + 24, gy - 182);
+    context.closePath();
+    context.fill();
+    const hubY = gy - 205;
+    for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const ux = dx * 0.7071, uy = dy * 0.7071;
+      const tx = x + ux * 85, ty = hubY + uy * 85;
+      const px = -uy, py = ux;
+      context.fillStyle = '#f2e3b8';
+      context.strokeStyle = '#5a3a1a';
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.moveTo(x + ux * 22, hubY + uy * 22);
+      context.lineTo(tx, ty);
+      context.lineTo(tx + px * 26, ty + py * 26);
+      context.closePath();
+      context.fill();
+      context.stroke();
+      context.strokeStyle = '#5a3a1a';
+      context.lineWidth = 5;
+      context.beginPath();
+      context.moveTo(x, hubY);
+      context.lineTo(tx, ty);
+      context.stroke();
+    }
+    ellipse(x, hubY, 9, 9, '#3a2a12');
+    ellipse(x, hubY, 4, 4, '#e8dcc0');
   }
 
   function drawHayBale(x, gy, s) {

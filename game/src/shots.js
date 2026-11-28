@@ -141,6 +141,28 @@ function ovenUnder(state) {
   return false;
 }
 
+// Closest live knife to the turkey body rect (true 2-D, same metric
+// as the danger picker; Infinity when no knife is in the window).
+function closestKnife(state) {
+  const y = state.player.y;
+  const top = FIELD.groundY - TURKEY.height - y;
+  const bot = FIELD.groundY - y;
+  let best = Infinity;
+  for (const e of state.entities) {
+    if (!e.active || e.kind !== KIND_KNIFE) continue;
+    const d = e.x - state.distance;
+    if (d < -6 || d > 14) continue;
+    const sx = TURKEY_X + d * PX_PER_M;
+    const cy = FIELD.groundY - e.y;
+    if (sx < -40 || sx > FIELD.width + 40 || cy < 0 || cy > FIELD.height) continue;
+    const dx = sx < TURKEY_X ? TURKEY_X - sx : sx > TURKEY_X + TURKEY.width ? sx - (TURKEY_X + TURKEY.width) : 0;
+    const dy = cy < top ? top - cy : cy > bot ? cy - bot : 0;
+    const dist = Math.hypot(dx, dy);
+    if (dist < best) best = dist;
+  }
+  return best;
+}
+
 export function stageShot(name, world) {
   world.reset();
   if (name !== 'play' && name !== 'danger' && name !== 'end') {
@@ -183,6 +205,17 @@ export function stageShot(name, world) {
     // oven-under leap (35.9 s, 1110 pts, COMBO x5, farmer 21 m back) tells the oven story instead.
     let airOven = null;
     let airOvenY = 60;
+    // Closest-knife leap (F10): the highest leap where a knife is
+    // within 20 px of the bird, on a cover-worthy frame (score
+    // >= 1300, COMBO >= 4). Outranks the oven tiers: a knife
+    // grazing the feet beats a distant oven. Seed 928 lands at
+    // 12.7 px / 1601 pts / oven under, seed 19 at 19 px / 1584 pts
+    // / shield + golden, seed 79 moves 26.8 px -> 15.9 px; the
+    // min-distance frame of the same pass is a low y~61 leap with
+    // the knife inside the bird, so highest-y-with-close-knife is
+    // the rule, not min-distance.
+    let knifeAir = null;
+    let knifeAirY = 60;
     let fallback = null;
     const steps = Math.floor(40 / STEP);
     for (let i = 0; i < steps; i += 1) {
@@ -202,8 +235,13 @@ export function stageShot(name, world) {
         airOvenY = s.player.y;
         airOven = snapshotState(s);
       }
+      if (s.elapsed > 12 && s.score >= 1300 && s.combo >= 4 && hazardAhead(s, 20) && s.player.y > knifeAirY && s.player.y <= 135 && closestKnife(s) <= 20) {
+        knifeAirY = s.player.y;
+        knifeAir = snapshotState(s);
+      }
     }
-    if (airOven !== null) restoreState(world.state, airOven);
+    if (knifeAir !== null) restoreState(world.state, knifeAir);
+    else if (airOven !== null) restoreState(world.state, airOven);
     else if (air !== null) restoreState(world.state, air);
     else if (best !== null) restoreState(world.state, best);
     else if (fallback !== null) restoreState(world.state, fallback);
