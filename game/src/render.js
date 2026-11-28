@@ -516,14 +516,14 @@ export function createRenderer(canvas) {
       const scx = ((1060 - scroll) % 1400 + 1400) % 1400 - 60;
       if (scx >= 700 && scx <= 1220) drawScarecrow(scx, FIELD.groundY);
       // Windmill: the one big landmark. Same scroll-pure-function
-      // template as the scarecrow (zero RNG), phase 255 puts it
-      // mid-frame in play-19 (sx 600) and far left in danger-559
-      // (sx 181), clear of the turkey, knife, oven labels, sun disc
-      // and scarecrow in both (probe-f10 windphase: hard clearance
-      // 70 px). Gated on title + over like the scarecrow: at
+      // template as the scarecrow (zero RNG), phase 225 puts it
+      // midframe in play-19 (sx 570) and far left in danger-2333
+      // (sx 211), clear of the turkey, knife, oven labels, sun disc
+      // and scarecrow in both (probe-f11 windphase: hard clearance
+      // 40 px). Gated on title + over like the scarecrow: at
       // scroll 0 it would stand in the title turkey, at end scroll
       // it would ghost through the settlement panel.
-      const wmx = ((255 - scroll) % 1400 + 1400) % 1400 - 60;
+      const wmx = ((225 - scroll) % 1400 + 1400) % 1400 - 60;
       if (wmx >= 100 && wmx <= 900) drawWindmill(wmx, FIELD.groundY);
     }
     // the tree). Phase 400/1400: x~1051 in danger, off-band in play.

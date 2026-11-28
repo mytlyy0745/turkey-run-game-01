@@ -5,11 +5,11 @@
   },
   {
     "name": "2-start.jpg",
-    "query": "?shot=start&seed=7"
+    "query": "?shot=start&seed=3001"
   },
   {
     "name": "3-danger.jpg",
-    "query": "?shot=danger&seed=559"
+    "query": "?shot=danger&seed=2333"
   },
   {
     "name": "4-end.jpg",
