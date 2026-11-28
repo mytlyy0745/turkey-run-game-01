@@ -524,7 +524,12 @@ export function createRenderer(canvas) {
       // scroll 0 it would stand in the title turkey, at end scroll
       // it would ghost through the settlement panel.
       const wmx = ((225 - scroll) % 1400 + 1400) % 1400 - 60;
-      if (wmx >= 100 && wmx <= 900) drawWindmill(wmx, FIELD.groundY);
+      // Blades turn with scroll: one quarter-turn per 1400 px, so the
+      // play and danger frames show visibly different sail angles
+      // (play-19 64 deg, danger-2333 87 deg, 23 deg apart). Tower,
+      // position and phase are untouched; only the sails rotate.
+      const wmt = ((scroll % 1400) / 1400) * (Math.PI / 2);
+      if (wmx >= 100 && wmx <= 900) drawWindmill(wmx, FIELD.groundY, wmt);
     }
     // the tree). Phase 400/1400: x~1051 in danger, off-band in play.
     if (screen === SCREEN_PLAY) {
@@ -641,7 +646,7 @@ export function createRenderer(canvas) {
     context.fill();
   }
 
-  function drawWindmill(x, gy) {
+  function drawWindmill(x, gy, ang) {
     // Tapered plaster tower + cap roof + four diagonal sails. Cream
     // sails and tower read against both the farmyard orange and the
     // woods green at contact-sheet size; the dark arms and timber
@@ -682,8 +687,11 @@ export function createRenderer(canvas) {
     context.closePath();
     context.fill();
     const hubY = gy - 205;
+    // ang rotates the four sails (base 45 deg X) with scroll; the
+    // tower, hub and phase never move, only the blades turn.
+    const ca = Math.cos(ang), sa = Math.sin(ang);
     for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      const ux = dx * 0.7071, uy = dy * 0.7071;
+      const ux = dx * 0.7071 * ca - dy * 0.7071 * sa, uy = dx * 0.7071 * sa + dy * 0.7071 * ca;
       const tx = x + ux * 85, ty = hubY + uy * 85;
       const px = -uy, py = ux;
       context.fillStyle = '#f2e3b8';
